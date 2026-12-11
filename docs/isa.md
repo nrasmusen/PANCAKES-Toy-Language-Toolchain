@@ -488,9 +488,9 @@ produces, and with the output the VM should give. The bytes for all three
 have been checked against a reference simulator.
 
 **Prototype status:** Example 1 runs on the PANCAKES VM today
-(`tests/vm.test.ts`). Examples 2 and 3 use instructions that are specified
-but not yet implemented in the VM (`sub`, `mul`, `ld`, `sto`, `jmp`,
-`jmpZ`); they're the next prototype targets.
+(`tests/vm.test.ts`). Examples 2 and 3 still need instructions that are
+specified but not yet implemented in the VM (`ld`, `sto`, `jmp`, `jmpZ`;
+`sub` and `mul` are done); they're the next prototype targets.
 
 ### Example 1: add two numbers (runs today)
 

@@ -9,7 +9,8 @@ programming language on the way, built from scratch in TypeScript.**
 
 | Version | Date | Commit | Changes |
 |---|---|---|---|
-| **v0.3** | *in progress* | *not yet pushed* | Project named PANCAKES. README written. Spec expanded: registers and memory model, assembly syntax, byte encodings for every instruction, three worked example programs, `~` comments, file types (`.batter` source, `.stack` assembly, `.pancake` bytecode), and the 8-byte `PANCAKE` + version file header. *(Final Project I submission)* |
+| **v0.4** | *in progress* | *not yet pushed* | VM runs 13 of 35 instructions: added `nOp`, `pop`, `dup`, `swap`, `sub`, `mul`, `neg`, `div`, `mod` (floor division, Python-style; divide-by-zero is a runtime error). 15 tests, one per instruction plus error cases. |
+| v0.3 | 2026-12-11 | `30f3b24` | Project named PANCAKES. README written. Spec expanded: registers and memory model, assembly syntax, byte encodings for every instruction, three worked example programs, `~` comments, file types (`.batter` source, `.stack` assembly, `.pancake` bytecode), and the 8-byte `PANCAKE` + version file header. *(Final Project I submission)* |
 | v0.2 | 2026-12-04 | `33250fd` | Full ISA designed (35 instructions, opcodes `0x00`–`0x22`). VM core built: fetch-decode-execute loop, stack with overflow/underflow checks, step limit. First program runs: `2 + 3` prints `5`. |
 | v0.1 | 2026-10-22 | `0389e8d` | Project setup: folder structure, TypeScript + Vite + Vitest tooling. |
 
@@ -122,20 +123,21 @@ npm install
 npm run test:run
 ```
 
-This runs the VM on Example 1 from the spec: the 17 hand-encoded bytes
-for `push 2, push 3, add, sys 1, halt`.
+This runs the VM's test suite: one test per implemented instruction,
+plus error cases. The first test is Example 1 from the spec: the 17
+hand-encoded bytes for `push 2, push 3, add, sys 1, halt`.
 
 ```
 02 02 00 00 00   02 03 00 00 00   06    22 01 00 00 00   00
 push 2           push 3           add   sys 1            halt
 ```
 
-**Expected result:** the test checks that the VM printed `5`, and Vitest
-reports:
+**Expected result:** the Example 1 test checks that the VM printed `5`,
+and Vitest reports every test passing:
 
 ```
  Test Files  1 passed (1)
-      Tests  1 passed (1)
+      Tests  15 passed (15)
 ```
 
 To inspect it:

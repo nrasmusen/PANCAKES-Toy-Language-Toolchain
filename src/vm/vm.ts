@@ -1,7 +1,7 @@
 //vm.ts: the virtual machine. Runs bytecode instructions one by one.
 import { Op } from "./opcodes";
 const STACK_SIZE = 1024; //Max stack size
-const VAR_SLOTS = 256; // Max 
+const VAR_SLOTS = 256; // # of variable slots (ld/sto use 0-255)
 const STEP_LIMIT = 1_000_000_000;
 
 export class VM {
@@ -79,24 +79,82 @@ export class VM {
 
         // decode and run
         switch(op){
-            case Op.halt: {
+            case Op.halt: { // Sets the halted flag, makes run()'s loop stop
                 this.halted = true;
                 break;
-            }    
-            case Op.push: {
+            }
+            case Op.nOp: { // Do nothing: step() already counted it and moved the pc past it
+                break;
+            }
+            case Op.push: { // Reads the 4-byte operand after the opcode, puts it on the stack,
+                // moves the PC 4 more bytes, so the next step() lands on the next opcode.
                 const value = this.readOperand();
                 this.push(value);
                 break;
             }
-            case Op.add: {
+            case Op.pop: { // throw away the top value (pop() errors if the stack is empty)
+                this.pop();
+                break;
+            }
+            case Op.dup: { // pushes a copy of the top value
+
+                const a = this.pop();
+                this.push(a);
+                this.push(a);
+                break;
+            }
+            case Op.swap: { // flips the top two values
+                const b = this.pop();
+                const a = this.pop();
+                this.push(b);
+                this.push(a);
+                break;
+            }
+            case Op.add: { // pops b, then a, top is the second operand, wraps overflow 32 bit sums
                 const b = this.pop();
                 const a = this.pop();
                 this.push(a + b);
                 break;
             }
-            case Op.sys: {
+            case Op.sub: { // same as add, pops b, then a, to preserve order
+                const b = this.pop();
+                const a = this.pop();
+                this.push(a - b);
+                break;
+            }
+            case Op.mul: { // same as add, just multiplying
+                //Math.imul (not *) so the low 32 bits stay exact for big products
+                const b = this.pop();
+                const a = this.pop();
+                this.push(Math.imul(a, b));
+                break;
+            }
+            case Op.div: { // floor division, zero check
+                const b = this.pop();
+                const a = this.pop();
+                if (b === 0) {
+                    throw new Error("[vm] division by zero");
+                }
+                this.push(Math.floor(a / b));
+                break;
+            }
+            case Op.mod: { // mod of a and b using formula
+                const b = this.pop();
+                const a = this.pop();
+                if (b === 0) {
+                    throw new Error("[vm] division by zero");
+                }
+                this.push(a - (Math.floor(a / b)) * b);
+                break;
+            }
+            case Op.neg: { // flips top value's sign
+                const a = this.pop();
+                this.push(-a);
+                break;
+            }
+            case Op.sys: { // The operand says which service to run
                 const service = this.readOperand();
-                if(service === 1){
+                if(service === 1){ // print the top value as int
                     const value = this.pop();
                     this.output.push(String(value));
                 } else {
@@ -104,13 +162,13 @@ export class VM {
                 }
                 break;
             }
-            default: {
+            default: { //Any byte that isn't a known opcode, error
                 throw new Error("[vm] unknown opcode");
             }
         }
     }
 
-    run(): void {
+    run(): void { // keeps calling step() until program halts
         while(!this.halted){
             this.step();
         }
